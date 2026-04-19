@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard | EventOS</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --chart-blue: rgba(59, 130, 246, 0.85); /* Electric Blue */
+            --chart-purple: rgba(139, 92, 246, 0.85); /* Purple */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.25;
+        }
+        .orb-1 { top: -20%; left: 10%; width: 50vw; height: 50vw; background: radial-gradient(circle, #3b82f6, transparent); }
+        .orb-2 { bottom: -20%; right: 10%; width: 40vw; height: 40vw; background: radial-gradient(circle, #8b5cf6, transparent); }
+
+        nav {
+            width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--text-main); }
+
+        .dashboard-header {
+            width: 100%;
+            max-width: 1200px;
+            padding: 60px 20px 30px;
+            text-align: left;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .charts-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h3 i { color: #3b82f6; }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px; /* fixed height for consistent bars */
+            width: 100%;
+        }
+
+        .pie-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .data-list {
+            list-style: none;
+            width: 100%;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .data-row:last-child { border-bottom: none; }
+
+        .data-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .data-stats {
+            display: flex;
+            gap: 30px;
+            font-size: 0.95rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .value-present { color: #10b981; }
+        .value-absent { color: #ef4444; }
+
+    </style>
+</head>
+<body>
+
+<div class="ambient-orb orb-1"></div>
+<div class="ambient-orb orb-2"></div>
+
+<nav>
+    <div class="logo">EventOS.</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/events">Events Directory</a>
+    </div>
+</nav>
+
+<div class="dashboard-header">
+    <h1>Analytics Dashboard</h1>
+    <p>Comprehensive telemetry and demographic breakdowns across all workspaces.</p>
+</div>
+
+<div class="charts-container">
+    <div class="panel">
+        <h3><i class="fas fa-chart-column"></i> Attendance Overview</h3>
+        <div class="chart-wrapper">
+            <canvas id="attendanceChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-row">
+        {% for data in event_data %}
+            <div class="panel pie-wrapper">
+                <h3><i class="fas fa-venus-mars"></i> {{ data.event_name }} Gender Ratio</h3>
+                <div>
+                    <canvas id="pieChart_{{ loop.index0 }}" width="250" height="250"></canvas>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="panel" style="padding: 0;">
+        <div style="padding: 30px 40px 10px;">
+            <h3><i class="fas fa-server"></i> Raw Aggregation Data</h3>
+        </div>
+        <ul class="data-list">
+            {% for data in event_data %}
+                <li class="data-row">
+                    <div class="data-name">{{ data.event_name }}</div>
+                    <div class="data-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Present</span>
+                            <span class="stat-value value-present">{{ data.present }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Absent</span>
+                            <span class="stat-value value-absent">{{ data.absent }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Register</span>
+                            <span class="stat-value text-main">{{ data.total }}</span>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script>
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#94a3b8'; // text-muted for axes
+
+    const eventData = {{ event_data | tojson | safe }};
+    const labels = eventData.map(e => e.event_name);
+    const presentData = eventData.map(e => e.present);
+    const absentData = eventData.map(e => e.absent);
+
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Attended',
+                    data: presentData,
+                    backgroundColor: 'rgba(59, 130, 246, 0.9)', // Blue
+                    borderRadius: 6,
+                    borderWidth: 0,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                },
+                {
+                    label: 'Missed',
+                    data: absentData,
+                    backgroundColor: 'rgba(139, 92, 246, 0.9)', // Purple
+                    borderRadius: 6,
+                    borderWidth: 0,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'end',
+                    labels: { boxWidth: 12, usePointStyle: true, padding: 20, color: '#f8fafc' }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleColor: '#fff',
+                    bodyColor: '#cbd5e1',
+                    padding: 12,
+                    cornerRadius: 8,
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                    ticks: { padding: 10 }
+                },
+                x: {
+                    grid: { display: false, drawBorder: false },
+                    ticks: { padding: 10 }
+                }
+            }
+        }
+    });
+
+    const genderData = {{ gender_data | tojson | safe }};
+    genderData.forEach((data, index) => {
+        const pCtx = document.getElementById(`pieChart_${index}`).getContext('2d');
+        new Chart(pCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Male', 'Female'],
+                datasets: [{
+                    data: [data.male, data.female],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.9)', // Blue
+                        'rgba(139, 92, 246, 0.9)'  // Purple
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#f8fafc', padding: 20, usePointStyle: true }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 12,
+                        cornerRadius: 8,
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

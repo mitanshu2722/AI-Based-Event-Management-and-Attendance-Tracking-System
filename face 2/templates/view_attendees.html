@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrolled Entities | EventOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .orb-1 { top: -20%; right: 0%; width: 50vw; height: 50vw; background: radial-gradient(circle, #8b5cf6, transparent); }
+
+        nav {
+            width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--text-main); }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .person-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .person-card:hover {
+            transform: translateX(4px);
+            background: rgba(40, 53, 75, 0.6);
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-color);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .details {
+            display: flex;
+            gap: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .details span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            background: rgba(30, 41, 59, 0.2);
+            border-radius: 20px;
+            border: 1px dashed var(--glass-border);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-orb orb-1"></div>
+
+    <nav>
+        <div class="logo">EventOS.</div>
+        <div class="nav-links">
+            <a href="/events">Back to Directory</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>Enrolled Directory</h1>
+            <p class="subtitle">Complete roster of registered profiles for {{ event_name }}.</p>
+        </div>
+
+        {% if attendees %}
+            <div class="card-list">
+                {% for attendee in attendees %}
+                <div class="person-card">
+                    {% if attendee.image %}
+                        <img src="{{ url_for('uploaded_file', filename=attendee.image) }}" alt="Avatar" class="avatar">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='default.png') }}" alt="Default" class="avatar">
+                    {% endif %}
+                    
+                    <div class="info">
+                        <div class="name">{{ attendee.name }}</div>
+                        <div class="details">
+                            <span><i class="far fa-user"></i> {{ attendee.gender }}</span>
+                            <span><i class="far fa-envelope"></i> {{ attendee.phone }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No identities have been added to this workspace yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

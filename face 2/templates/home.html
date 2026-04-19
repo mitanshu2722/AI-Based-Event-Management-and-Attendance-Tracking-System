@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Connect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6; /* Electric Blue */
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --glass-bg: rgba(30, 41, 59, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .orb-1 {
+            top: -10%; left: -10%;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, #3b82f6, #0f172a);
+        }
+
+        .orb-2 {
+            bottom: -20%; right: -10%;
+            width: 60vw; height: 60vw;
+            background: radial-gradient(circle, #8b5cf6, #0f172a);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(50px) scale(1.1); }
+        }
+
+        /* Glass Navbar */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* Hero Section */
+        .hero {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 20px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 50px;
+            font-weight: 400;
+        }
+
+        /* Sleek Actions Container */
+        .action-cards {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            width: calc(33.333% - 16px);
+            min-width: 280px;
+            text-align: left;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .card-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-footer span {
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover .card-footer span {
+            transform: translateX(5px);
+        }
+
+        /* Specific card highlights */
+        .card:nth-child(2) .card-icon { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+        .card:nth-child(2) .card-footer { color: #8b5cf6; }
+
+        .card:nth-child(3) .card-icon { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .card:nth-child(3) .card-footer { color: #10b981; }
+
+    </style>
+    <!-- Add FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <nav>
+        <div class="logo">EventOS.</div>
+        <div class="nav-links">
+            <a href="/login" style="padding: 10px 20px; background: rgba(255,255,255,0.05); border-radius: 50px; border: 1px solid var(--glass-border); color: #fff;">Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="hero">
+        <h1>Command your events.</h1>
+        <p class="subtitle">Experience frictionless attendance tracking fueled by neural authentication. Elegant, secure, and infinitely scalable.</p>
+
+        <div class="action-cards">
+            <a href="/create_event" class="card">
+                <div>
+                    <div class="card-icon"><i class="fas fa-plus"></i></div>
+                    <h3>Initialize Event</h3>
+                    <p>Create a new secure perimeter for incoming attendees and configure capacity protocols.</p>
+                </div>
+                <div class="card-footer">Get Started <span>&rarr;</span></div>
+            </a>
+
+            <a href="/events" class="card">
+                <div>
+                    <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                    <h3>Event Directory</h3>
+                    <p>Access active registers, launch facial validation modules, and manage existing entries.</p>
+                </div>
+                <div class="card-footer">View Directory <span>&rarr;</span></div>
+            </a>
+
+            <a href="/data_analyst" class="card">
+                <div>
+                    <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Global Metrics</h3>
+                    <p>Analyze high-level real-time data visualizing turnout rates and demographic intelligence.</p>
+                </div>
+                <div class="card-footer">View Analytics <span>&rarr;</span></div>
+            </a>
+        </div>
+    </main>
+
+</body>
+</html>
